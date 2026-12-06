@@ -106,7 +106,7 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
 <header>
   <span class="badge"><img src="../assets/logo.png" alt="شعار الدوسيات الشاملة للمعلمة أماني الشرايره"></span>
   <h1>بنوك الأسئلة الإلكترونية – الإنجليزي المتقدم</h1>
-  <p>توجيهي · الفصل الأول · لأصحاب النسخة الأصلية</p>
+  <p>توجيهي · الفصل الأول والفصل الثاني · لأصحاب النسخة الأصلية</p>
   <span class="by">إعداد المعلمة أماني الشرايره</span>
 </header>
 
@@ -119,7 +119,7 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
       <li>الكود بيشتغل على جهازين بس، فلا تعطيه لحدا.</li>
     </ul>
     <label for="cd">كود النسخة</label>
-    <input id="cd" class="code" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="G12A-XXXX-XXXX">
+    <input id="cd" class="code" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="G12A-XXXX-XXXX أو G12B-XXXX-XXXX">
     <label for="nm">اكتب اسمك</label>
     <input id="nm" type="text" maxlength="40" autocomplete="off" placeholder="الاسم">
     <div id="gErr" class="err"></div>
@@ -168,7 +168,8 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
 (function(){
 "use strict";
 var API = "https://script.google.com/macros/s/AKfycbxzdtFIYk6MYuPElW5suumPlxLT4jZBFOOcr7b2WA9ZDMFJh4ra15SEH14FuLmlxW2oyw/exec";
-var SOON = [["الوحدة 2","On the move"],["الوحدة 3","Hard sell"],["الوحدة 4","Tastes"],["الوحدة 5","Do your best"],["الامتحان التجريبي للفصل الأول","Semester 1 mock exam"]];
+var SOON = {1:[["الامتحان التجريبي للفصل الأول","Semester 1 mock exam"]],2:[["الوحدة 6","Feels good"],["الوحدة 7","The creative urge"],["الوحدة 8","Follow the crowd?"],["الوحدة 9","Unbelievable"],["الوحدة 10","Up the ladder"],["الامتحان التجريبي للفصل الثاني","Semester 2 mock exam"]]};
+var SEM = 1;
 var L=["A","B","C","D"];
 var $=function(id){return document.getElementById(id);};
 var store={get:function(k){try{return localStorage.getItem(k);}catch(x){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(x){}},del:function(k){try{localStorage.removeItem(k);}catch(x){}}};
@@ -213,17 +214,17 @@ function openCode(auto){
   api({action:"open",key:c,d:dev(),n:n}).then(function(r){
     b.disabled=false;b.textContent="افتح";
     if(!r||!r.ok){ $("gErr").textContent=ERR[(r&&r.err)]||ERR.bad; if(r&&(r.err==="code"||r.err==="devices"||r.err==="blocked")){store.del("tj_code");} show("gate"); return; }
-    code=c;name=r.name||n;store.set("tj_code",c);store.set("tj_name",n);
+    code=c;name=r.name||n;SEM=(r.sem===2)?2:1;store.set("tj_code",c);store.set("tj_name",n);
     menu(r.units||[]);
   }).catch(function(){b.disabled=false;b.textContent="افتح";$("gErr").textContent=ERR.net;show("gate");});
 }
 
 function menu(units){
-  $("hi").textContent="أهلاً "+name+" 👋";
+  $("hi").textContent="أهلاً "+name+" 👋 · "+(SEM===2?"الفصل الثاني":"الفصل الأول");
   var h="";
   units.forEach(function(u){h+='<button class="unit" data-u="'+esc(u.id)+'"><span><b>'+esc(u.t)+'</b> <span class="en">'+esc(u.en)+'</span></span><span class="n">'+u.n+' سؤال</span></button>';});
   var have={};units.forEach(function(u){have[u.t]=1;});
-  SOON.forEach(function(s){if(!have[s[0]])h+='<button class="unit" disabled><span><b>'+s[0]+'</b> <span class="en">'+s[1]+'</span></span><span class="n">قريباً</span></button>';});
+  (SOON[SEM]||[]).forEach(function(s){if(!have[s[0]])h+='<button class="unit" disabled><span><b>'+s[0]+'</b> <span class="en">'+s[1]+'</span></span><span class="n">قريباً</span></button>';});
   $("units").innerHTML=h;
   var bs=$("units").querySelectorAll(".unit[data-u]");
   for(var k=0;k<bs.length;k++){bs[k].onclick=function(){loadUnit(this.getAttribute("data-u"),this);};}

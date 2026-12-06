@@ -106,7 +106,7 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
 <header>
   <span class="badge"><img src="../assets/logo.png" alt="شعار الدوسيات الشاملة للمعلمة أماني الشرايره"></span>
   <h1>بنوك الأسئلة الإلكترونية – الإنجليزي المتقدم</h1>
-  <p>توجيهي · الفصل الأول والفصل الثاني · لأصحاب النسخة الأصلية</p>
+  <p id="sub">توجيهي · لأصحاب النسخة الأصلية</p>
   <span class="by">إعداد المعلمة أماني الشرايره</span>
 </header>
 
@@ -180,6 +180,7 @@ function dev(){
   if(!d||d.length<24){var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);d="";for(var i=0;i<a.length;i++){d+=("0"+a[i].toString(16)).slice(-2);}store.set("tj_dev",d);}
   return d;
 }
+function setSub(c){c=cleanCode(c);var t=c.indexOf("G12B")===0?"الفصل الثاني":c.indexOf("G12A")===0?"الفصل الأول":"";$("sub").textContent="توجيهي · "+(t?t+" · ":"")+"لأصحاب النسخة الأصلية";}
 function cleanCode(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
 function cleanName(s){return String(s||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim();}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -199,10 +200,12 @@ var code="",name="",U=null,uid="",i=0,picks=[],t0=0;
   var sc=store.get("tj_code"),sn=store.get("tj_name");
   if(sc&&!m){$("cd").value=sc;}
   if(sn){$("nm").value=sn;}
+  setSub($("cd").value);
   if(sc&&sn&&(!m||cleanCode(decodeURIComponent(m[1]))===sc)){openCode(true);}
 })();
 
 $("open").onclick=function(){openCode(false);};
+$("cd").addEventListener("input",function(){setSub($("cd").value);});
 $("nm").addEventListener("keydown",function(e){if(e.key==="Enter")openCode(false);});
 
 function openCode(auto){
@@ -214,7 +217,7 @@ function openCode(auto){
   api({action:"open",key:c,d:dev(),n:n}).then(function(r){
     b.disabled=false;b.textContent="افتح";
     if(!r||!r.ok){ $("gErr").textContent=ERR[(r&&r.err)]||ERR.bad; if(r&&(r.err==="code"||r.err==="devices"||r.err==="blocked")){store.del("tj_code");} show("gate"); return; }
-    code=c;name=r.name||n;SEM=(r.sem===2)?2:1;store.set("tj_code",c);store.set("tj_name",n);
+    code=c;name=r.name||n;SEM=(r.sem===2)?2:1;setSub(c);store.set("tj_code",c);store.set("tj_name",n);
     menu(r.units||[]);
   }).catch(function(){b.disabled=false;b.textContent="افتح";$("gErr").textContent=ERR.net;show("gate");});
 }

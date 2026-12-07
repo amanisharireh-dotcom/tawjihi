@@ -84,7 +84,7 @@ input.hp{right:0;top:0;width:1px;width:1px;height:1px;padding:0;border:0;overflo
 .cta{background:var(--g2);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15.5px}
 footer{position:fixed;bottom:0;left:0;right:0;background:var(--p);color:#fff;text-align:center;padding:10px 8px;font-weight:700;font-size:16px;z-index:2;border-top:3px solid var(--g)}
 footer .ph{direction:ltr;unicode-bidi:isolate;color:#f2dfb4;margin-right:10px;letter-spacing:.5px}
-.hide{display:none}
+.hide{display:none!important}
 .units{display:grid;gap:10px;margin-top:8px}
 .unit{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;text-align:right;background:#fff;border:2px solid #ddd3ec;border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
 .unit:not(:disabled):hover{border-color:var(--p2)}
@@ -97,6 +97,28 @@ footer .ph{direction:ltr;unicode-bidi:isolate;color:#f2dfb4;margin-right:10px;le
 .lock{font-size:46px;text-align:center;line-height:1.2}
 input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;text-transform:uppercase}
 .passage,.stem,.opt,.why{-webkit-user-select:none;user-select:none}
+.opt.sel{border-color:var(--p2);background:#efe7fb}
+.opt.sel b{background:var(--p2);color:#fff}
+.timer{display:flex;justify-content:space-between;align-items:center;background:var(--p);color:#fff;border-radius:12px;padding:8px 14px;margin-bottom:12px;font-weight:700}
+.timer b{direction:ltr;unicode-bidi:isolate;font-size:20px;letter-spacing:1px;color:#f2dfb4}
+.timer.low b{color:#ffb3a8}
+.navx{display:flex;gap:10px;margin-top:14px}
+.navx .btn{margin-top:0}
+.jump{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:14px}
+.jump button{font:inherit;font-size:13px;font-weight:700;padding:5px 0;border-radius:8px;border:1.5px solid #ddd3ec;background:#fff;color:var(--mut);cursor:pointer}
+.jump button.a{background:#efe7fb;border-color:var(--p2);color:var(--p)}
+.jump button.c{outline:2px solid var(--g);outline-offset:1px}
+.rv{border-radius:12px;padding:12px 14px;margin-top:12px;border-right:5px solid var(--no);background:var(--nob)}
+.rv.y{border-right-color:var(--ok);background:var(--okb)}
+.rv .stem{margin-bottom:6px}
+.rv .ans{font-size:15px;margin:4px 0}
+.rv details{margin-bottom:6px;font-size:14.5px}
+.rv summary{cursor:pointer;color:var(--p2);font-weight:700}
+.rv .why{display:block;padding:0;margin-top:6px;background:none}
+.why bdi.en,.rv bdi.en{white-space:normal;display:inline-block;max-width:100%;vertical-align:top}
+.rv .ans bdi.en{display:block;text-align:left}
+.rv{overflow-wrap:anywhere}
+@media (max-width:420px){.jump{grid-template-columns:repeat(7,1fr)}}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 </style>
@@ -131,10 +153,11 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
     <div class="who"><span id="hi"></span><button id="out" class="link">خروج</button></div>
     <h2>اختر بنك الأسئلة</h2>
     <div id="units" class="units"></div>
-    <p class="note">بعد كل إجابة بيظهر التعليل بالعربي ورقم الصفحة من الكتاب.</p>
+    <p class="note">بالبنوك بيظهر التعليل بالعربي ورقم الصفحة بعد كل إجابة. وبالامتحان التجريبي بيظهر التصحيح والتعليل بعد ما تسلّم.</p>
   </section>
 
   <section id="quiz" class="card hide">
+    <div id="tmr" class="timer hide"><span>⏱ الوقت المتبقي</span><b id="tleft"></b></div>
     <div class="top"><span id="cnt"></span><span id="sec" class="sec"></span></div>
     <div class="bar"><i id="bar"></i></div>
     <div id="psg" class="passage en hide"></div>
@@ -142,6 +165,12 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
     <div id="opts" class="opts"></div>
     <div id="why" class="why"></div>
     <button id="next" class="btn hide"></button>
+    <div id="xnav" class="hide">
+      <div class="navx"><button id="xprev" class="btn ghost">→ السابق</button><button id="xnext" class="btn">التالي ←</button></div>
+      <div id="jump" class="jump"></div>
+      <button id="xsub" class="btn gold">سلّم الامتحان</button>
+      <p class="note">إجاباتك بتنحفظ على جهازك أول بأول. بتقدر ترجع لأي سؤال وتغيّر إجابتك قبل ما تسلّم.</p>
+    </div>
     <button id="quit" class="btn ghost">رجوع للقائمة</button>
   </section>
 
@@ -150,6 +179,7 @@ input.code{direction:ltr;text-align:center;letter-spacing:2px;font-weight:700;te
     <div class="score"><span id="sc"></span><small id="tot"></small></div>
     <div id="msg" class="msg"></div>
     <div id="grid" class="grid"></div>
+    <div id="rev"></div>
     <button id="again" class="btn gold">أعد البنك للتدريب</button>
     <button id="back" class="btn ghost">رجوع للقائمة</button>
     <p class="note">أول محاولة كاملة بكل بنك هي اللي بتوصل للمعلمة.</p>
@@ -225,7 +255,7 @@ function openCode(auto){
 function menu(units){
   $("hi").textContent="أهلاً "+name+" 👋 · "+(SEM===2?"الفصل الثاني":"الفصل الأول");
   var h="";
-  units.forEach(function(u){h+='<button class="unit" data-u="'+esc(u.id)+'"><span><b>'+esc(u.t)+'</b> <span class="en">'+esc(u.en)+'</span></span><span class="n">'+u.n+' سؤال</span></button>';});
+  units.forEach(function(u){h+='<button class="unit" data-u="'+esc(u.id)+'"><span><b>'+esc(u.t)+'</b> <span class="en">'+esc(u.en)+'</span></span><span class="n">'+u.n+' سؤال'+(u.x?' · ساعتين':'')+'</span></button>';});
   var have={};units.forEach(function(u){have[u.t]=1;});
   (SOON[SEM]||[]).forEach(function(s){if(!have[s[0]])h+='<button class="unit" disabled><span><b>'+s[0]+'</b> <span class="en">'+s[1]+'</span></span><span class="n">قريباً</span></button>';});
   $("units").innerHTML=h;
@@ -243,25 +273,55 @@ function loadUnit(id,btn){
   }).catch(function(){btn.querySelector(".n").innerHTML=old;alert(ERR.net);});
 }
 
-function start(){i=0;picks=[];t0=Date.now();show("quiz");q();}
+var X=false,tEnd=0,tick=null,EK="";
+function start(){
+  i=0;picks=[];t0=Date.now();X=!!U.x;
+  $("tmr").classList.toggle("hide",!X);$("xnav").classList.toggle("hide",!X);
+  if(X){
+    EK="tj_ex_"+uid;var sv=null;try{sv=JSON.parse(store.get(EK)||"null");}catch(e){sv=null;}
+    if(sv&&sv.e&&sv.p){picks=sv.p;t0=sv.t||t0;tEnd=sv.e;}else{tEnd=t0+(U.min||120)*60000;save();}
+    if(Date.now()>=tEnd){finish();return;}
+    if(tick)clearInterval(tick);tick=setInterval(clock,1000);clock();
+  }
+  show("quiz");q();
+}
+function save(){if(X)store.set(EK,JSON.stringify({p:picks,e:tEnd,t:t0}));}
+function clock(){
+  var ms=Math.max(0,tEnd-Date.now()),m=Math.floor(ms/60000),sx=Math.floor(ms%60000/1000);
+  $("tleft").textContent=Math.floor(m/60)+":"+("0"+m%60).slice(-2)+":"+("0"+sx).slice(-2);
+  $("tmr").classList.toggle("low",ms<600000);
+  if(ms<=0){clearInterval(tick);tick=null;alert("خلص الوقت! رح نسلّم إجاباتك هلأ.");finish();}
+}
+function jump(){
+  var h="";for(var j=0;j<U.q.length;j++){h+='<button data-j="'+j+'" class="'+(picks[j]?"a":"")+(j===i?" c":"")+'">'+(j+1)+"</button>";}
+  $("jump").innerHTML=h;var bs=$("jump").querySelectorAll("button");
+  for(var b=0;b<bs.length;b++){bs[b].onclick=function(){i=+this.getAttribute("data-j");q();};}
+}
 function q(){
   var x=U.q[i];
   $("cnt").textContent=U.t+" · السؤال "+(i+1)+" من "+U.q.length;
   $("sec").textContent=x.s;
-  $("bar").style.width=(i/U.q.length*100)+"%";
   if(x.p){$("psg").innerHTML=x.p;$("psg").classList.remove("hide");}else{$("psg").classList.add("hide");}
   $("stem").innerHTML=(i+1)+") "+x.q;
   var h="";
-  for(var j=0;j<4;j++){h+='<button class="opt" data-k="'+L[j]+'"><b>'+L[j]+'</b><span>'+esc(x.o[j])+'</span></button>';}
+  for(var j=0;j<4;j++){h+='<button class="opt'+(X&&picks[i]===L[j]?" sel":"")+'" data-k="'+L[j]+'"><b>'+L[j]+'</b><span>'+esc(x.o[j])+'</span></button>';}
   $("opts").innerHTML=h;
   var bs=$("opts").querySelectorAll(".opt");
   for(var b=0;b<bs.length;b++){bs[b].onclick=pick;}
   $("why").className="why";$("why").innerHTML="";
   $("next").classList.add("hide");
+  if(X){
+    var n=0;for(var a=0;a<U.q.length;a++){if(picks[a])n++;}
+    $("bar").style.width=(n/U.q.length*100)+"%";
+    $("xprev").disabled=(i===0);$("xnext").disabled=(i===U.q.length-1);jump();
+  }else{$("bar").style.width=(i/U.q.length*100)+"%";}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function pick(){
-  var k=this.getAttribute("data-k"),c=U.q[i].k,ok=(k===c);
+  var k=this.getAttribute("data-k");
+  if(X){picks[i]=k;save();var bs=$("opts").querySelectorAll(".opt");for(var b=0;b<bs.length;b++){bs[b].classList.toggle("sel",bs[b].getAttribute("data-k")===k);}
+    var n=0;for(var a=0;a<U.q.length;a++){if(picks[a])n++;}$("bar").style.width=(n/U.q.length*100)+"%";jump();return;}
+  var c=U.q[i].k,ok=(k===c);
   picks[i]=k;
   var bs=$("opts").querySelectorAll(".opt");
   for(var b=0;b<bs.length;b++){var bk=bs[b].getAttribute("data-k");bs[b].disabled=true;if(bk===c)bs[b].classList.add("ok");else if(bk===k)bs[b].classList.add("no");}
@@ -273,23 +333,46 @@ function pick(){
   setTimeout(function(){w.scrollIntoView({behavior:"smooth",block:"nearest"});},60);
 }
 $("next").onclick=function(){if(i<U.q.length-1){i++;q();}else{finish();}};
-$("quit").onclick=function(){if(confirm("بدك ترجع للقائمة؟ رح تضيع إجاباتك بهالمحاولة.")){show("menu");}};
+$("xprev").onclick=function(){if(i>0){i--;q();}};
+$("xnext").onclick=function(){if(i<U.q.length-1){i++;q();}};
+$("xsub").onclick=function(){
+  var n=0;for(var a=0;a<U.q.length;a++){if(!picks[a])n++;}
+  if(confirm(n?"ضايل "+n+" سؤال بدون إجابة. متأكد بدك تسلّم الامتحان؟":"بدك تسلّم الامتحان وتشوف نتيجتك؟")){finish();}
+};
+$("quit").onclick=function(){
+  if(X){if(confirm("بدك ترجع للقائمة؟ إجاباتك محفوظة، بس الوقت رح يضل ماشي.")){if(tick){clearInterval(tick);tick=null;}show("menu");}return;}
+  if(confirm("بدك ترجع للقائمة؟ رح تضيع إجاباتك بهالمحاولة.")){show("menu");}
+};
 
 function finish(){
-  var s=0,g="",n=U.q.length;
-  for(var j=0;j<n;j++){var y=(picks[j]===U.q[j].k);if(y)s++;g+='<span class="'+(y?"y":"n")+'">'+(j+1)+(y?" ✔":" ✘")+"</span>";}
+  if(tick){clearInterval(tick);tick=null;}
+  if(X){store.del(EK);}
+  var s=0,g="",n=U.q.length,rv="";
+  for(var j=0;j<n;j++){
+    var y=(picks[j]===U.q[j].k);if(y)s++;g+='<span class="'+(y?"y":"n")+'">'+(j+1)+(y?" ✔":" ✘")+"</span>";
+    if(X){var x=U.q[j];
+      rv+='<div class="rv'+(y?" y":"")+'"><div class="top"><span>السؤال '+(j+1)+'</span><span class="sec">'+esc(x.s)+'</span></div>'+
+        (x.p?'<details><summary>النص</summary><div class="passage en">'+x.p+'</div></details>':'')+
+        '<div class="stem en">'+x.q+'</div>'+
+        '<div class="ans">'+(y?"✔":"✘")+' إجابتك: <bdi class="en" dir="ltr">'+(picks[j]?picks[j]+") "+esc(x.o[L.indexOf(picks[j])]):"— (بدون إجابة)")+'</bdi></div>'+
+        (y?'':'<div class="ans">الإجابة الصحيحة: <bdi class="en" dir="ltr">'+x.k+") "+esc(x.o[L.indexOf(x.k)])+'</bdi></div>')+
+        '<div class="why">'+fmt(x.w)+'<span class="src">📖 '+esc(x.r)+'</span></div></div>';}
+  }
   $("resName").textContent="نتيجتك يا "+name;
   $("sc").textContent=s;$("tot").textContent=" / "+n;
   var p=s/n;
   $("msg").textContent=p>=0.9?"ممتاز! مستواك عالي، كمّل هيك 🌟":p>=0.75?"شغل حلو جداً، راجع الأسئلة اللي غلطت فيها 👏":p>=0.5?"بداية كويسة، ارجع للصفحات المذكورة بالتعليل وجرّب مرة ثانية 💪":"ولا يهمك، ارجع للكتاب بالصفحات المذكورة وجرّب مرة ثانية 📚";
   $("grid").innerHTML=g;
+  $("rev").innerHTML=X?'<h2 style="margin-top:16px">مراجعة الأسئلة مع التعليل</h2>'+rv:"";
+  $("again").textContent=X?"أعد الامتحان من جديد":"أعد البنك للتدريب";
   show("res");
   send();
 }
 function send(){
   var key="tj_sent_"+uid;
   if(store.get(key))return;
-  var body=JSON.stringify({c:code,d:dev(),u:uid,a:picks.join(""),t:Math.round((Date.now()-t0)/1000)});
+  var a="";for(var j=0;j<U.q.length;j++){a+=picks[j]||"-";}
+  var body=JSON.stringify({c:code,d:dev(),u:uid,a:a,t:Math.round((Date.now()-t0)/1000)});
   try{fetch(API,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).then(function(){store.set(key,"1");}).catch(function(){});}catch(x){}
 }
 $("again").onclick=function(){start();};
